@@ -47,6 +47,28 @@ extern "C"
 	void DLLEXPORT IN_MouseEvent (int mstate);
 	void DLLEXPORT IN_Accumulate (void);
 	void DLLEXPORT IN_ClearStates (void);
+	void DLLEXPORT IN_ClientLookEvent( float relyaw, float relpitch );
+	void DLLEXPORT IN_ClientMoveEvent( float forwardmove, float sidemove );
+}
+
+static bool  s_xash_look_active = false;
+static float s_xash_rel_yaw = 0.0f;
+static float s_xash_rel_pitch = 0.0f;
+static float s_xash_old_yaw = 0.0f;
+static float s_xash_old_pitch = 0.0f;
+static float s_xash_forwardmove = 0.0f;
+static float s_xash_sidemove = 0.0f;
+static int   s_xash_movecount = 0;
+
+static void CS13_ResetXashInput( void )
+{
+	s_xash_rel_yaw = 0.0f;
+	s_xash_rel_pitch = 0.0f;
+	s_xash_old_yaw = 0.0f;
+	s_xash_old_pitch = 0.0f;
+	s_xash_forwardmove = 0.0f;
+	s_xash_sidemove = 0.0f;
+	s_xash_movecount = 0;
 }
 
 extern cl_enginefunc_t gEngfuncs;
@@ -190,6 +212,7 @@ void DLLEXPORT IN_ActivateMouse (void)
 {
 	if (mouseinitialized)
 	{
+		CS13_ResetXashInput();
 #ifdef _WIN32
 		if (mouseparmsvalid)
 			restore_spi = SystemParametersInfo (SPI_SETMOUSE, 0, newmouseparms, 0);
@@ -209,6 +232,7 @@ void DLLEXPORT IN_DeactivateMouse (void)
 {
 	if (mouseinitialized)
 	{
+		CS13_ResetXashInput();
 #ifdef _WIN32
 		if (restore_spi)
 			SystemParametersInfo (SPI_SETMOUSE, 0, originalmouseparms, 0);
@@ -379,6 +403,23 @@ void DLLEXPORT IN_MouseEvent (int mstate)
 	mouse_oldbuttonstate = mstate;
 }
 
+void DLLEXPORT IN_ClientLookEvent( float relyaw, float relpitch )
+{
+	s_xash_look_active = true;
+	if ( !iMouseInUse && !g_iVisibleMouse && !gHUD.m_iIntermission && mouseactive )
+	{
+		s_xash_rel_yaw += relyaw;
+		s_xash_rel_pitch += relpitch;
+	}
+}
+
+void DLLEXPORT IN_ClientMoveEvent( float forwardmove, float sidemove )
+{
+	s_xash_forwardmove += forwardmove;
+	s_xash_sidemove += sidemove;
+	s_xash_movecount++;
+}
+
 /*
 ===========
 IN_MouseMove
@@ -394,6 +435,92 @@ void IN_MouseMove ( float frametime, usercmd_t *cmd)
 	if ( in_mlook.state & 1)
 	{
 		V_StopPitchDrift ();
+	}
+
+#ifndef _WIN32
+	const bool use_xash_look = true;
+#else
+	const bool use_xash_look = s_xash_look_active;
+#endif
+
+	if ( use_xash_look )
+	{
+		float dyaw = s_xash_rel_yaw;
+		float dpitch = s_xash_rel_pitch;
+		s_xash_rel_yaw = 0.0f;
+		s_xash_rel_pitch = 0.0f;
+
+		if ( !iMouseInUse && !g_iVisibleMouse && !gHUD.m_iIntermission )
+		{
+			float yaw_delta, pitch_delta;
+			if ( m_filter && m_filter->value )
+			{
+				yaw_delta   = ( dyaw   + s_xash_old_yaw   ) * 0.5f;
+				pitch_delta = ( dpitch + s_xash_old_pitch ) * 0.5f;
+			}
+			else
+			{
+				yaw_delta   = dyaw;
+				pitch_delta = dpitch;
+			}
+
+			s_xash_old_yaw   = dyaw;
+			s_xash_old_pitch = dpitch;
+
+			float sens = ( gHUD.GetSensitivity() != 0 ) ? gHUD.GetSensitivity() : ( sensitivity ? sensitivity->value : 3.0f );
+			yaw_delta   *= sens;
+			pitch_delta *= sens;
+
+			// Xash3D IN_CollectInput already applied: relyaw = -dx * m_yaw, relpitch = +dy * m_pitch
+			if ( (in_strafe.state & 1) || (lookstrafe->value && (in_mlook.state & 1)) )
+			{
+				if ( m_yaw && m_yaw->value != 0.0f )
+					cmd->sidemove += m_side->value * ( -yaw_delta / m_yaw->value );
+			}
+			else
+			{
+				viewangles[YAW] += yaw_delta;
+			}
+
+			if ( (in_mlook.state & 1) && !(in_strafe.state & 1) )
+			{
+				viewangles[PITCH] += pitch_delta;
+				if ( viewangles[PITCH] > cl_pitchdown->value )
+					viewangles[PITCH] = cl_pitchdown->value;
+				if ( viewangles[PITCH] < -cl_pitchup->value )
+					viewangles[PITCH] = -cl_pitchup->value;
+			}
+			else if ( m_pitch && m_pitch->value != 0.0f )
+			{
+				float raw_y = pitch_delta / m_pitch->value;
+				if ( (in_strafe.state & 1) && gEngfuncs.IsNoClipping() )
+					cmd->upmove -= m_forward->value * raw_y;
+				else
+					cmd->forwardmove -= m_forward->value * raw_y;
+			}
+
+			if ( s_xash_movecount > 0 )
+			{
+				if ( s_xash_forwardmove != 0.0f )
+					cmd->forwardmove += ( s_xash_forwardmove / (float)s_xash_movecount ) * cl_forwardspeed->value;
+				if ( s_xash_sidemove != 0.0f )
+					cmd->sidemove += ( s_xash_sidemove / (float)s_xash_movecount ) * cl_sidespeed->value;
+				s_xash_forwardmove = 0.0f;
+				s_xash_sidemove = 0.0f;
+				s_xash_movecount = 0;
+			}
+		}
+		else
+		{
+			s_xash_old_yaw = 0.0f;
+			s_xash_old_pitch = 0.0f;
+			s_xash_forwardmove = 0.0f;
+			s_xash_sidemove = 0.0f;
+			s_xash_movecount = 0;
+		}
+
+		gEngfuncs.SetViewAngles( (float *)viewangles );
+		return;
 	}
 
 	//jjb - this disbles normal mouse control if the user is trying to 
@@ -488,6 +615,12 @@ IN_Accumulate
 */
 void DLLEXPORT IN_Accumulate (void)
 {
+#ifndef _WIN32
+	return;
+#else
+	if ( s_xash_look_active )
+		return;
+#endif
 	//only accumulate mouse if we are not moving the camera with the mouse
 	if ( !iMouseInUse && !g_iVisibleMouse )
 	{
@@ -515,6 +648,7 @@ void DLLEXPORT IN_ClearStates (void)
 	if ( !mouseactive )
 		return;
 
+	CS13_ResetXashInput();
 #ifndef _WIN32
 	CS13_ResetCursorTracking();
 #endif
