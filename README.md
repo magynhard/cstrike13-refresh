@@ -59,11 +59,33 @@ Outputs:
 - `build-win32/cstrike/dlls/mp.dll`
 - `build-win32/cstrike/cl_dlls/client.dll`
 
-### 3. Download Assets & Stage Runtimes
+### 3. Build Natively on Windows
+
+> **Note:** `CMakeLists.txt` enforces a 32-bit x86 toolchain (`CMAKE_SIZEOF_VOID_P` must be 4). Always target `Win32` / `i686` rather than x64.
+
+#### Visual Studio / MSVC (Primary Native Windows Target)
+Known MSVC CMake/header blockers are fixed, and native Windows verification is tracked in [`TODO.md`](TODO.md):
+```bat
+cmake -S . -B build-msvc -A Win32
+cmake --build build-msvc --config RelWithDebInfo
+```
+Outputs land in `build-msvc/cstrike/dlls/RelWithDebInfo/mp.dll` and `build-msvc/cstrike/cl_dlls/RelWithDebInfo/client.dll`.
+
+#### MSYS2 MinGW32 (Tested Toolchain on Linux Cross-Build)
+From the **MSYS2 MINGW32** shell (no Linux toolchain file needed):
+```bash
+cmake -S . -B build-win32 -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake --build build-win32
+```
+
+### 4. Download Assets & Stage Runtimes
+On Linux:
 ```bash
 ./scripts/setup_assets_and_engine.sh
 ```
 This populates `runtime/linux/` and `runtime/win32/`, copies any already-built binaries into them, and creates the `cs.so -> cs_i386.so` and `client.so -> client_i386.so` symlinks expected by Xash3D-FWGS on Linux.
+On native Windows, stage a Xash3D-FWGS Win32 release together with your own legitimate Half-Life 1.1.1.0 (`valve/`) and Counter-Strike 1.3 (`cstrike/`) game assets and copy `mp.dll` / `client.dll` into `cstrike/dlls/` and `cstrike/cl_dlls/` (a PowerShell setup script is tracked in [`TODO.md`](TODO.md)).
+*(Note: `scripts/setup_assets_and_engine.sh` uses third-party community mirrors for historical HL 1.1.1.0 / CS 1.3 installers; you can supply your own legitimate copies instead.)*
 
 ## Playing (Solo & LAN)
 
@@ -111,10 +133,12 @@ Runs a full headless dual-`Xvfb` check:
 2. Standalone Wine `mp.dll` server hosts `de_dust2` and spawns `WineHost`.
 3. Asserts mapped libraries, absence of fatal errors, and writes logs + screenshots to `artifacts/`.
 
-## Git History & Licensing Note
+## Git History & Licensing
 
 - Commit `385c85c` stores the unmodified upstream baseline (`sdk-decomps`, `freevgui`, and Xash3D VGUI headers). Inspect all porting changes via:
   ```bash
   git diff 385c85c..HEAD
   ```
-- Proprietary Half-Life / Counter-Strike game assets and prebuilt engine binaries are excluded from Git and fetched locally by `scripts/setup_assets_and_engine.sh`. Source files under `sdk-decomps/` carry Valve's Half-Life SDK non-commercial license headers.
+- Original project-authored files (`CMakeLists.txt`, `cmake/`, `compat/`, `scripts/`, docs, and project additions) are licensed under the **MIT License** — see [`LICENSE`](LICENSE).
+- Vendored third-party components (`sdk-decomps/`, `external/freevgui/`, `external/xash3d-fwgs-headers/`) retain their own upstream licenses — see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). In particular, `sdk-decomps/` carries Valve's Half-Life 1 SDK non-commercial license headers and is **not** GPL-compatible.
+- Proprietary Half-Life / Counter-Strike game assets and prebuilt engine binaries are excluded from Git.

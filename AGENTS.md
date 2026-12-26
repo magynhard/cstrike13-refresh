@@ -2,7 +2,8 @@
 
 ## Mission & Priorities
 - **Primary target:** Native **32-bit Linux (`i386`, `-m32`)** Counter-Strike 1.3 (`cs_i386.so`, `client_i386.so`, `vgui.so`) running on **Xash3D-FWGS**.
-- **Mandatory secondary target:** **32-bit Windows cross-build** via MinGW (`i686-w64-mingw32`: `mp.dll`, `client.dll`). Never break the Windows build or Linux ↔ Windows LAN compatibility.
+- **Mandatory secondary target:** **32-bit Windows** (`mp.dll`, `client.dll`): cross-built and tested via MinGW (`i686-w64-mingw32`) on Linux, with MSVC (`-A Win32`) as the primary native Windows target (pending Windows-host verification tracked in `TODO.md`). Never break Windows builds or Linux ↔ Windows LAN compatibility.
+- **Licensing:** Original project-authored files are MIT-licensed (`LICENSE`); vendored components (`sdk-decomps/`, `external/freevgui/`, `external/xash3d-fwgs-headers/`) retain their upstream licenses documented in `THIRD_PARTY_NOTICES.md` (`sdk-decomps/` is Valve HL1 SDK non-commercial, not GPL-compatible).
 
 ## Repository Structure (Single Monorepo)
 - This is a **vendored monorepo** — do **not** create nested `.git` directories inside `sdk-decomps/` or `external/freevgui/`.
@@ -46,14 +47,15 @@
    - Do not collide with `BYTE`/`ULONG` (`sdk-decomps/dlls/extdll.h`), `ulong` (`sdk-decomps/utils/vgui/include/VGUI.h`), or `wrect_t` (`sdk-decomps/cl_dll/wrect.h`).
 
 3. **Exports, linker flags & Linux symlinks:**
+   - `CMakeLists.txt` enforces a 32-bit Windows toolchain (`CMAKE_SIZEOF_VOID_P` must be 4).
    - Both Linux and MinGW enforce `-Wl,--no-undefined`.
-   - MinGW uses `-Wl,--kill-at` and intentionally omits `dlls/mp.def` so `__declspec(dllexport)` auto-exports remain intact alongside unmangled `GiveFnptrsToDll`.
+   - MinGW uses `-Wl,--kill-at` and intentionally omits `dlls/mp.def` so `__declspec(dllexport)` auto-exports remain intact alongside unmangled `GiveFnptrsToDll`; MSVC includes `sdk-decomps/dlls/mp.def`.
    - `runtime/linux/cstrike/` requires symlinks `dlls/cs.so -> cs_i386.so` and `cl_dlls/client.so -> client_i386.so` because Xash3D-FWGS strips `_i386` / probes `client.so`.
 
 4. **VGUI 1 (`freevgui`) split & vtable parity:**
    - Linux builds shared `vgui.so` and links `client_i386.so` against it (`$ORIGIN` RPATH).
-   - MinGW builds static `freevgui` (`-DINTERNAL_VGUI_SUPPORT`) into `client.dll` with `-Wl,-u,_GetVGUISupportAPI -Wl,-u,_InitVGUISupportAPI`. Running Windows/Wine requires `-vguiloader cl_dlls/client.dll`.
-   - Keep the `#if defined(_WIN32)` export fix in `external/freevgui/vgui.h` and maintain vtable/signature parity in `sdk-decomps/utils/vgui/include/`.
+   - Windows builds static `freevgui` (`-DINTERNAL_VGUI_SUPPORT`) into `client.dll` with forced API symbols (`-Wl,-u,_GetVGUISupportAPI -Wl,-u,_InitVGUISupportAPI` on MinGW, `/INCLUDE:_GetVGUISupportAPI /INCLUDE:_InitVGUISupportAPI` on MSVC). Running Windows/Wine requires `-vguiloader cl_dlls/client.dll`.
+   - Keep the `#if defined(_WIN32)` export fix in `external/freevgui/vgui.h`, the `!defined(INTERNAL_VGUI_SUPPORT)` guard on `VGUIAPI` in `sdk-decomps/utils/vgui/include/VGUI.h`, and vtable/signature parity in `sdk-decomps/utils/vgui/include/`.
 
 5. **Xash3D-FWGS native relative mouse input (`sdk-decomps/cl_dll/inputw32.cpp`):**
    - Both `client_i386.so` and `client.dll` **must** export `IN_ClientLookEvent` **and** `IN_ClientMoveEvent` with `extern "C"` linkage. Xash3D-FWGS calls `pfnMoveEvent` unconditionally whenever `pfnLookEvent != NULL`; omitting `IN_ClientMoveEvent` crashes the client.

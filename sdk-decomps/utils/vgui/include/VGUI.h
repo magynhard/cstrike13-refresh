@@ -79,7 +79,7 @@
 
 #include <stddef.h>
 
-#if defined(_WIN32) && defined(_MSC_VER)
+#if defined(_WIN32) && defined(_MSC_VER) && !defined(INTERNAL_VGUI_SUPPORT)
 # define VGUIAPI __declspec( dllexport )
 #else
 # define VGUIAPI

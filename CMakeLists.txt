@@ -19,7 +19,10 @@ if(UNIX AND NOT WIN32 AND CS13_BUILD_32BIT)
 	add_link_options(-m32)
 	message(STATUS "Building 32-bit Linux (i386, -m32) targets")
 elseif(WIN32)
-	message(STATUS "Building Windows 32-bit (i686, MinGW=${MINGW}) targets")
+	if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+		message(FATAL_ERROR "Counter-Strike 1.3 requires a 32-bit x86 (Win32) toolchain. Configure with '-A Win32' (MSVC) or use MSYS2 MINGW32.")
+	endif()
+	message(STATUS "Building Windows 32-bit (i686, MinGW=${MINGW}, MSVC=${MSVC}) targets")
 endif()
 
 function(cs13_apply_common_flags target_name)
@@ -38,6 +41,18 @@ function(cs13_apply_common_flags target_name)
 				-fno-strict-aliasing
 				$<$<COMPILE_LANGUAGE:C>:-std=gnu99>
 				$<$<COMPILE_LANGUAGE:CXX>:-std=gnu++98;-fpermissive;-fno-exceptions;-fno-rtti;-Wno-write-strings;-Wno-invalid-offsetof;-Wno-deprecated>
+			)
+		elseif(MSVC)
+			target_compile_options(${target_name} PRIVATE
+				/permissive
+				/GR-
+				/EHsc
+				/wd4100
+				/wd4018
+				/wd4244
+				/wd4267
+				/wd4305
+				/wd4996
 			)
 		endif()
 	else()
@@ -181,6 +196,8 @@ if(WIN32)
 			-static-libgcc
 			-static-libstdc++
 		)
+	elseif(MSVC)
+		target_sources(${CS13_SERVER_TARGET} PRIVATE "${SDK_DIR}/dlls/mp.def")
 	endif()
 else()
 	target_link_libraries(${CS13_SERVER_TARGET} PRIVATE dl m)

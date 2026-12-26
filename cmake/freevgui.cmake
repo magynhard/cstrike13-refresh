@@ -21,15 +21,23 @@ if(WIN32)
 	target_compile_definitions(freevgui PRIVATE INTERNAL_VGUI_SUPPORT)
 	target_include_directories(freevgui PRIVATE "${FREEVGUI_DIR}" "${XASH_HEADERS_DIR}")
 	target_compile_features(freevgui PRIVATE cxx_std_11)
-	target_compile_options(freevgui PRIVATE -fno-strict-aliasing)
+	if(NOT MSVC)
+		target_compile_options(freevgui PRIVATE -fno-strict-aliasing)
+	endif()
 	target_link_libraries(freevgui PRIVATE gdi32 user32)
 
+	target_compile_definitions(${CS13_CLIENT_TARGET} PRIVATE INTERNAL_VGUI_SUPPORT)
 	target_link_libraries(${CS13_CLIENT_TARGET} PRIVATE freevgui)
 	if(MINGW)
 		target_link_options(${CS13_CLIENT_TARGET} PRIVATE
 			-Wl,-u,_GetVGUISupportAPI
 			-Wl,-u,_InitVGUISupportAPI
 			-Wl,--no-undefined
+		)
+	elseif(MSVC)
+		target_link_options(${CS13_CLIENT_TARGET} PRIVATE
+			/INCLUDE:_GetVGUISupportAPI
+			/INCLUDE:_InitVGUISupportAPI
 		)
 	endif()
 else()
