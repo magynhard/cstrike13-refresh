@@ -15,7 +15,11 @@
 //
 // hud_redraw.cpp
 //
+#ifdef _WIN32
+#define HSPRITE WINDOWS_HSPRITE
 #include <windows.h>
+#undef HSPRITE
+#endif
 #include <math.h>
 #include "hud.h"
 #include "cl_util.h"
@@ -96,7 +100,7 @@ int CHud :: Redraw( float flTime, int intermission )
 	m_fOldTime = m_flTime;	// save time of previous redraw
 	m_flTime = flTime;
 	m_flTimeDelta = (double)m_flTime - m_fOldTime;
-	static m_flShotTime = 0;
+	static float m_flShotTime = 0;
 	
 	// Clock was reset, reset delta
 	if ( m_flTimeDelta < 0 )
@@ -284,10 +288,12 @@ int CHud :: Redraw( float flTime, int intermission )
 		pszIsDebuggerPresent[3] = 'e';	pszIsDebuggerPresent[8] = 'e';	pszIsDebuggerPresent[13] = 's';
 		pszIsDebuggerPresent[4] = 'b';	pszIsDebuggerPresent[9] = 'r';	pszIsDebuggerPresent[14] = 'e';
 
+#ifdef _WIN32
 		HMODULE hKernel = LoadLibrary( pszKernel );	// name ours
 		BOOL (WINAPI *pfnIsDebuggerPresent)( void ) = (BOOL (WINAPI *)( void ))GetProcAddress( hKernel, pszIsDebuggerPresent );	// name ours
 		if ( pfnIsDebuggerPresent && pfnIsDebuggerPresent() )
 			ClientCmd( pszQuit );
+#endif
 
 		float flPitch = CVAR_GET_FLOAT( "m_pitch" );	// name ours
 		if ( flPitch < 0.022 && flPitch >= 0.0 )
@@ -353,7 +359,8 @@ int CHud :: DrawHudNumberString( int xpos, int ypos, int iMinX, int iNumber, int
 int CHud :: DrawHudStringReverse( int xpos, int ypos, int iMinX, char *szString, int r, int g, int b )
 {
 	// find the end of the string
-	for ( char *szIt = szString; *szIt != 0 && *szIt != '\n'; szIt++ )
+	char *szIt;
+	for ( szIt = szString; *szIt != 0 && *szIt != '\n'; szIt++ )
 	{ // we should count the length?		
 	}
 

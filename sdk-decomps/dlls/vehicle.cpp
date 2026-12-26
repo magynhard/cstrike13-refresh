@@ -684,7 +684,7 @@ void CFuncVehicle :: Next( void )
 		pev->avelocity = g_vecZero;
 		pev->velocity = g_vecZero;
 
-		SetThink( Next );
+		SetThink( &CFuncVehicle::Next );
 		NextThink( pev->ltime + time, TRUE );
 		return;
 	}
@@ -771,7 +771,7 @@ void CFuncVehicle :: Next( void )
 		pev->velocity = pev->velocity + vGravityVector;
 	}
 
-	SetThink( Next );
+	SetThink( &CFuncVehicle::Next );
 	NextThink( pev->ltime + time, TRUE );
 }
 
@@ -883,7 +883,7 @@ void CFuncVehicle :: Find( void )
 		pev->angles.x = 0;
     UTIL_SetOrigin( pev, nextPos );
 	NextThink( pev->ltime + 0.1, FALSE );
-	SetThink( Next );
+	SetThink( &CFuncVehicle::Next );
 	pev->speed = m_startSpeed;
 
 	UpdateSound();
@@ -933,7 +933,7 @@ void CFuncVehicle :: NearestPath( void )
 	if ( pev->speed != 0 )
 	{
 		NextThink( pev->ltime + 0.1, FALSE );
-		SetThink( Next );
+		SetThink( &CFuncVehicle::Next );
 	}
 }
 
@@ -941,7 +941,7 @@ void CFuncVehicle :: NearestPath( void )
 void CFuncVehicle::OverrideReset( void )
 {
 	NextThink( pev->ltime + 0.1, FALSE );
-	SetThink( NearestPath );
+	SetThink( &CFuncVehicle::NearestPath );
 }
 
 
@@ -1003,7 +1003,7 @@ void CFuncVehicle :: Spawn( void )
 // start trains on the next frame, to make sure their targets have had
 // a chance to spawn/activate
 	NextThink( pev->ltime + 0.1, FALSE );
-	SetThink( Find );
+	SetThink( &CFuncVehicle::Find );
 	Precache();
 }
 
@@ -1030,7 +1030,7 @@ void CFuncVehicle :: Restart( void )
 	STOP_SOUND( ENT(pev), CHAN_STATIC, (char*)STRING(pev->noise) );
 
 	NextThink( pev->ltime + 0.1, FALSE );
-	SetThink( Find );
+	SetThink( &CFuncVehicle::Find );
 }
 
 
@@ -1097,6 +1097,6 @@ void CFuncVehicleControls :: Spawn( void )
 	UTIL_SetSize( pev, pev->mins, pev->maxs );
 	UTIL_SetOrigin( pev, pev->origin );
 	
-	SetThink( Find );
+	SetThink( &CFuncVehicleControls::Find );
 	pev->nextthink = gpGlobals->time;
 }

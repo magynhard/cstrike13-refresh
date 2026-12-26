@@ -9,6 +9,7 @@
 #define SPECTATOR_H
 #pragma once
 
+#include "Progs.h"
 #include "cl_entity.h"
 
 #define MAIN_CHASE_LOCKED		1

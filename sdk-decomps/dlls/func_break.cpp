@@ -175,7 +175,7 @@ void CBreakable::Spawn( void )
 	
 	SET_MODEL(ENT(pev), STRING(pev->model) );//set size and link into world.
 
-	SetTouch( BreakTouch );
+	SetTouch( &CBreakable::BreakTouch );
 	if ( FBitSet( pev->spawnflags, SF_BREAK_TRIGGER_ONLY ) )		// Only break on trigger
 		SetTouch( NULL );
 
@@ -210,7 +210,7 @@ void CBreakable::Restart( void )
 
 	SET_MODEL(ENT(pev), STRING(pev->model) );//set size and link into world.
 
-	SetTouch( BreakTouch );
+	SetTouch( &CBreakable::BreakTouch );
 	if ( FBitSet( pev->spawnflags, SF_BREAK_TRIGGER_ONLY ) )		// Only break on trigger
 		SetTouch( NULL );
 
@@ -522,7 +522,7 @@ void CBreakable::BreakTouch( CBaseEntity *pOther )
 		// play creaking sound here.
 		DamageSound();
 
-		SetThink( Die );	// Beta 5.2: the SDK's think again (Beta 5.0 broke it at once)
+		SetThink( &CBreakable::Die );	// Beta 5.2: the SDK's think again (Beta 5.0 broke it at once)
 		SetTouch( NULL );
 		
 		if ( m_flDelay == 0 )

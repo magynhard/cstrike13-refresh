@@ -18,4 +18,10 @@
 
 #define DLLEXPORT __declspec( dllexport )
 
+#ifndef _WIN32
+BOOL CS13_GetCursorPos( POINT *pt );
+BOOL CS13_SetCursorPos( int x, int y );
+void CS13_ResetCursorTracking( void );
+#endif
+
 #endif

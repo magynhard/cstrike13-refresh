@@ -9,15 +9,18 @@
 #include <stdarg.h>
 #include <stdlib.h>
 
-#if defined( __GNUC__ )
+#if defined( _WIN32 )
+	#define EXPORT __declspec( dllexport )
+	#if defined( __GNUC__ )
+		#define FORMAT_CHECK( x ) __attribute__(( format( printf, x, x + 1 )))
+	#endif
+#elif defined( __GNUC__ )
 	#if defined( __i386__ )
 		#define EXPORT __attribute__(( visibility( "default" ), force_align_arg_pointer ))
 	#else
 		#define EXPORT __attribute__(( visibility ( "default" )))
 	#endif
 	#define FORMAT_CHECK( x ) __attribute__(( format( printf, x, x + 1 )))
-#elif defined( _MSC_VER )
-	#define EXPORT __declspec( dllexport )
 #endif
 
 #if !defined( EXPORT )

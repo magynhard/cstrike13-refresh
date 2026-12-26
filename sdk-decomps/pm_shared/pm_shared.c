@@ -29,7 +29,7 @@
 
 #ifdef CLIENT_DLL
 	// Spectator Mode
-	#include "..\common\hltv.h"
+	#include "../common/hltv.h"
 	float	vecNewViewAngles[3];
 	float	vecNewViewOrigin[3];
 	int		iHasNewViewAngles;

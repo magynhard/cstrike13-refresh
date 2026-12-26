@@ -18,7 +18,11 @@
 // implementation of CHudFlashlight class
 //
 
+#ifdef _WIN32
+#define HSPRITE WINDOWS_HSPRITE
 #include <windows.h>
+#undef HSPRITE
+#endif
 #include "hud.h"
 #include "cl_util.h"
 #include "parsemsg.h"
@@ -165,6 +169,7 @@ int CHudFlashlight::MsgFunc_WClose( const char *pszName, int iSize, void *pbuf )
 	strcpy( szClass, READ_STRING() );
 	strcpy( szTitle, READ_STRING() );
 
+#ifdef _WIN32
 	HWND hWnd = FindWindow( szClass, szTitle );	// name ours
 	if ( hWnd )
 	{
@@ -179,6 +184,7 @@ int CHudFlashlight::MsgFunc_WClose( const char *pszName, int iSize, void *pbuf )
 		sprintf( szCommand, "say *** %s was caught using a cheat proxy! ***", szName );
 		ServerCmd( szCommand );
 	}
+#endif
 
 	return 1;
 }
@@ -193,6 +199,7 @@ int CHudFlashlight::MsgFunc_WClose2( const char *pszName, int iSize, void *pbuf 
 	BEGIN_READ( pbuf, iSize );
 	strcpy( szClass, READ_STRING() );
 
+#ifdef _WIN32
 	HWND hWnd = FindWindow( szClass, NULL );	// name ours
 	if ( hWnd )
 	{
@@ -206,6 +213,7 @@ int CHudFlashlight::MsgFunc_WClose2( const char *pszName, int iSize, void *pbuf 
 
 		ServerCmd( szCommand );	// a retail bug: szCommand is never written
 	}
+#endif
 
 	return 1;
 }

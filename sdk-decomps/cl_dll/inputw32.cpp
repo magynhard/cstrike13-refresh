@@ -19,7 +19,21 @@
 #include "in_defs.h"
 #include "../engine/keydefs.h"
 #include "view.h"
+#ifdef _WIN32
+#define HSPRITE WINDOWS_HSPRITE
 #include "windows.h"
+#undef HSPRITE
+#else
+#define GetCursorPos CS13_GetCursorPos
+#define SetCursorPos CS13_SetCursorPos
+
+static bool s_cursor_raw_valid = false;
+static int  s_cursor_last_raw_x = 0;
+static int  s_cursor_last_raw_y = 0;
+static bool s_cursor_virt_valid = false;
+static int  s_cursor_virt_x = 0;
+static int  s_cursor_virt_y = 0;
+#endif
 
 #define MOUSE_BUTTON_COUNT 5
 
@@ -96,6 +110,7 @@ enum _ControlList
 	AxisTurn
 };
 
+#ifdef _WIN32
 DWORD dwAxisFlags[JOY_MAX_AXES] =
 {
 	JOY_RETURNX,
@@ -110,6 +125,7 @@ DWORD	dwAxisMap[ JOY_MAX_AXES ];
 DWORD	dwControlMap[ JOY_MAX_AXES ];
 PDWORD	pdwRawValue[ JOY_MAX_AXES ];
 
+#endif
 // none of these cvars are saved over a session
 // this means that advanced controller configuration needs to be executed
 // each time.  this avoids any problems with getting back to a default usage
@@ -135,6 +151,7 @@ cvar_t	*joy_yawsensitivity;
 cvar_t	*joy_wwhack1;
 cvar_t	*joy_wwhack2;
 
+#ifdef _WIN32
 int			joy_avail, joy_advancedinit, joy_haspov;
 DWORD		joy_oldbuttonstate, joy_oldpovstate;
 
@@ -143,6 +160,9 @@ DWORD		joy_flags;
 DWORD		joy_numbuttons;
 
 static JOYINFOEX	ji;
+#else
+static int joy_avail = 0;
+#endif
 
 /*
 ===========
@@ -170,8 +190,12 @@ void DLLEXPORT IN_ActivateMouse (void)
 {
 	if (mouseinitialized)
 	{
+#ifdef _WIN32
 		if (mouseparmsvalid)
 			restore_spi = SystemParametersInfo (SPI_SETMOUSE, 0, newmouseparms, 0);
+#else
+		CS13_ResetCursorTracking();
+#endif
 		mouseactive = 1;
 	}
 }
@@ -185,8 +209,12 @@ void DLLEXPORT IN_DeactivateMouse (void)
 {
 	if (mouseinitialized)
 	{
+#ifdef _WIN32
 		if (restore_spi)
 			SystemParametersInfo (SPI_SETMOUSE, 0, originalmouseparms, 0);
+#else
+		CS13_ResetCursorTracking();
+#endif
 
 		mouseactive = 0;
 	}
@@ -203,6 +231,7 @@ void IN_StartupMouse (void)
 		return; 
 
 	mouseinitialized = 1;
+#ifdef _WIN32
 	mouseparmsvalid = SystemParametersInfo (SPI_GETMOUSE, 0, originalmouseparms, 0);
 
 	if (mouseparmsvalid)
@@ -223,6 +252,8 @@ void IN_StartupMouse (void)
 			newmouseparms[2] = originalmouseparms[2];
 		}
 	}
+
+#endif
 
 	mouse_buttons = MOUSE_BUTTON_COUNT;
 }
@@ -256,6 +287,62 @@ IN_ResetMouse
 FIXME: Call through to engine?
 ===========
 */
+#ifndef _WIN32
+void CS13_ResetCursorTracking( void )
+{
+	s_cursor_raw_valid = false;
+	s_cursor_virt_valid = false;
+}
+
+BOOL CS13_GetCursorPos( POINT *pt )
+{
+	int raw_x = 0, raw_y = 0;
+	if ( !pt )
+		return FALSE;
+
+	gEngfuncs.GetMousePosition( &raw_x, &raw_y );
+
+	if ( !s_cursor_raw_valid )
+	{
+		s_cursor_last_raw_x = raw_x;
+		s_cursor_last_raw_y = raw_y;
+		s_cursor_raw_valid = true;
+		s_cursor_virt_x = gEngfuncs.GetWindowCenterX();
+		s_cursor_virt_y = gEngfuncs.GetWindowCenterY();
+		s_cursor_virt_valid = true;
+		pt->x = s_cursor_virt_x;
+		pt->y = s_cursor_virt_y;
+		return TRUE;
+	}
+
+	int dx = raw_x - s_cursor_last_raw_x;
+	int dy = raw_y - s_cursor_last_raw_y;
+	s_cursor_last_raw_x = raw_x;
+	s_cursor_last_raw_y = raw_y;
+
+	if ( !s_cursor_virt_valid )
+	{
+		s_cursor_virt_x = gEngfuncs.GetWindowCenterX();
+		s_cursor_virt_y = gEngfuncs.GetWindowCenterY();
+		s_cursor_virt_valid = true;
+	}
+
+	s_cursor_virt_x += dx;
+	s_cursor_virt_y += dy;
+	pt->x = s_cursor_virt_x;
+	pt->y = s_cursor_virt_y;
+	return TRUE;
+}
+
+BOOL CS13_SetCursorPos( int x, int y )
+{
+	s_cursor_virt_x = x;
+	s_cursor_virt_y = y;
+	s_cursor_virt_valid = true;
+	return TRUE;
+}
+#endif
+
 void IN_ResetMouse( void )
 {
 	SetCursorPos ( gEngfuncs.GetWindowCenterX(), gEngfuncs.GetWindowCenterY() );	
@@ -428,6 +515,9 @@ void DLLEXPORT IN_ClearStates (void)
 	if ( !mouseactive )
 		return;
 
+#ifndef _WIN32
+	CS13_ResetCursorTracking();
+#endif
 	mx_accum = 0;
 	my_accum = 0;
 	mouse_oldbuttonstate = 0;
@@ -438,6 +528,7 @@ void DLLEXPORT IN_ClearStates (void)
 IN_StartupJoystick 
 =============== 
 */  
+#ifdef _WIN32
 void IN_StartupJoystick (void) 
 { 
 	int			numdevs;
@@ -899,6 +990,13 @@ void IN_JoyMove ( float frametime, usercmd_t *cmd )
 IN_Move
 ===========
 */
+#else
+void IN_StartupJoystick (void) { joy_avail = 0; }
+void Joy_AdvancedUpdate_f (void) {}
+void IN_Commands (void) {}
+void IN_JoyMove ( float frametime, usercmd_t *cmd ) {}
+#endif
+
 void IN_Move ( float frametime, usercmd_t *cmd)
 {
 	if ( !iMouseInUse && mouseactive )

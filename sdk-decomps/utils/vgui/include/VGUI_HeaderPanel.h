@@ -12,11 +12,10 @@
 #include<VGUI_Panel.h>
 #include<VGUI_Dar.h>
 #include<VGUI_Cursor.h>
+#include<VGUI_MouseCode.h>
 
 namespace vgui
 {
-
-enum MouseCode;
 class ChangeSignal;
 
 class VGUIAPI HeaderPanel : public Panel

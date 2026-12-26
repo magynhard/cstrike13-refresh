@@ -27,6 +27,7 @@
 
 #include "wrect.h"
 #include "cl_dll.h"
+#include "Progs.h"
 #include "ammo.h"
 
 #define DHN_DRAWZERO 1
@@ -90,7 +91,7 @@ struct HUDLIST {
 //
 //-----------------------------------------------------
 //
-#include "..\game_shared\voice_status.h"
+#include "../game_shared/voice_status.h"
 #include "hud_spectator.h"
 
 

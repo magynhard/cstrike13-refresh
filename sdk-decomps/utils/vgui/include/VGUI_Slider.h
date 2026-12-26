@@ -11,11 +11,10 @@
 #include<VGUI.h>
 #include<VGUI_Panel.h>
 #include<VGUI_Dar.h>
+#include<VGUI_MouseCode.h>
 
 namespace vgui
 {
-
-enum MouseCode;
 class IntChangeSignal;
 
 class VGUIAPI Slider : public Panel

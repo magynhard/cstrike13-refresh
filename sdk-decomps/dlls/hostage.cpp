@@ -99,7 +99,7 @@ void CHostage::Spawn( void )
 	float flYaw = UTIL_VecToYaw( gpGlobals->v_forward );
 	SetBoneController( 0, flYaw );
 
-	SetThink( IdleThink );
+	SetThink( &CHostage::IdleThink );
 	pev->nextthink = gpGlobals->time + 0.1;
 	// Beta 5.0 (leak): no SetTouch( Touch ) (Beta 4.1's): the engine calls the
 	// Touch override anyway
@@ -362,7 +362,8 @@ void CHostage::IdleThink( void )
 				// nearest one in sight (Beta 6.0: a straight line 12 units up)
 				CBasePlayer *pPlayer = GetClassPtr( (CBasePlayer *)m_hTargetEnt->pev );
 
-				for ( int i = 0; i < 20; i++ )
+				int i;
+				for ( i = 0; i < 20; i++ )
 					m_vecPath[i] = pPlayer->m_vecOldOrigins[i];
 
 				TraceResult tr;
@@ -549,7 +550,7 @@ void CHostage::RePosition( void )
 
 	pev->velocity.z = -80;	// Beta 3.0 (was 50: up)
 	pev->nextthink = 0.1;	// sic: not gpGlobals->time + 0.1
-	SetThink( IdleThink );
+	SetThink( &CHostage::IdleThink );
 }
 
 int CHostage::TakeDamage( entvars_t* pevInflictor, entvars_t* pevAttacker, float flDamage, int bitsDamageType )
@@ -706,7 +707,7 @@ int CHostage::TakeDamage( entvars_t* pevInflictor, entvars_t* pevAttacker, float
 		pev->deadflag = DEAD_DEAD;
 		pev->solid = SOLID_NOT;	// Beta 6.5
 		pev->nextthink = gpGlobals->time + 3;
-		SetThink( Remove );
+		SetThink( &CHostage::Remove );
 
 		// Beta 4.0: a dead hostage may decide the round; then the counter-terrorists'
 		// commander radios it (Beta 3.0: before the death animation)

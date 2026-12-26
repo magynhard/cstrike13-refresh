@@ -15,7 +15,14 @@
 #include "camera.h"
 #include "in_defs.h"
 
+#ifdef _WIN32
+#define HSPRITE WINDOWS_HSPRITE
 #include "windows.h"
+#undef HSPRITE
+#else
+#define GetCursorPos CS13_GetCursorPos
+#define SetCursorPos CS13_SetCursorPos
+#endif
 
 float CL_KeyState (kbutton_t *key);
 

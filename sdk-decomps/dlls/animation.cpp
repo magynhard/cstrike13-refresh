@@ -16,7 +16,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifndef CS13_LINUX_COMPAT_H
 typedef bool BOOL;
+#endif
 
 // hack into header files that we can ship
 typedef int qboolean;
@@ -340,7 +342,8 @@ float SetController( void *pmodel, entvars_t *pev, int iController, float flValu
 	mstudiobonecontroller_t	*pbonecontroller = (mstudiobonecontroller_t *)((byte *)pstudiohdr + pstudiohdr->bonecontrollerindex);
 
 	// find first controller that matches the index
-	for (int i = 0; i < pstudiohdr->numbonecontrollers; i++, pbonecontroller++)
+	int i;
+	for (i = 0; i < pstudiohdr->numbonecontrollers; i++, pbonecontroller++)
 	{
 		if (pbonecontroller->index == iController)
 			break;
@@ -560,7 +563,11 @@ Server_GetBlendingInterface
 Export this function for the engine to use the blending code to blend models
 ====================
 */
-extern "C" _declspec( dllexport ) int Server_GetBlendingInterface( int version, 
+#ifdef _WIN32
+extern "C" __declspec( dllexport ) int Server_GetBlendingInterface( int version, 
+#else
+extern "C" __attribute__((visibility("default"))) int Server_GetBlendingInterface( int version, 
+#endif
 	struct sv_blending_interface_s **ppinterface, 
 	struct server_studio_api_s *pstudio, 
 	float (*rotationmatrix)[3][4], 

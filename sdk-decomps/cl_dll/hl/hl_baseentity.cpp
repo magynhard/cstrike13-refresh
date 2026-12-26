@@ -21,12 +21,19 @@ This file contains "stubs" of class member implementations so that we can predic
  add in the functionality you need.
 ==========================
 */
+#ifdef _WIN32
+#define HSPRITE WINDOWS_HSPRITE
 #include	"extdll.h"
+#undef HSPRITE
+#else
+#include	"extdll.h"
+#endif
 #include	"util.h"
 #include	"cbase.h"
 #include	"player.h"
 #include	"weapons.h"
 #include	"nodes.h"
+#include	"effects.h"
 
 // Globals used by game logic
 const Vector g_vecZero = Vector( 0, 0, 0 );
@@ -270,3 +277,7 @@ int CBasePlayerWeapon::ExtractAmmo( CBasePlayerWeapon *pWeapon ) { return 0; }
 int CBasePlayerWeapon::ExtractClipAmmo( CBasePlayerWeapon *pWeapon ) { return 0; }	
 void CBasePlayerWeapon::RetireWeapon( void ) { }
 void CBasePlayerWeapon::KickBack( float up_base, float lateral_base, float up_modifier, float lateral_modifier, float up_max, float lateral_max, int direction_change ) { }
+BOOL CBasePlayerItem::Deploy( void ) { return TRUE; }
+void CGrenade::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value ) { }
+const Vector &CBeam::GetStartPos( void ) { return g_vecZero; }
+const Vector &CBeam::GetEndPos( void ) { return g_vecZero; }

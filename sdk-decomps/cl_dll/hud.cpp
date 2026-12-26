@@ -18,7 +18,11 @@
 // implementation of CHud class
 //
 
+#ifdef _WIN32
+#define HSPRITE WINDOWS_HSPRITE
 #include <windows.h>
+#undef HSPRITE
+#endif
 #include "hud.h"
 #include "cl_util.h"
 #include <string.h>
@@ -31,7 +35,7 @@
 #include "demo.h"
 #include "demo_api.h"
 #include "com_weapons.h"
-#include "vgui_scorepanel.h"
+#include "vgui_ScorePanel.h"
 
 
 
@@ -417,11 +421,13 @@ CHud :: ~CHud()
 
 	for ( int i = 0; i <= 20; i++ )	// sic: <= 20, one past the array
 	{
+#ifdef _WIN32
 		if ( g_CheatWindows[i] )
 		{
 			EnableWindow( g_CheatWindows[i], TRUE );
 			COM_Log( "c:\\cheaters.log", "Windows renabled\n" );
 		}
+#endif
 	}
 
 	g_ShellList.Expire( 99999 );
@@ -474,7 +480,8 @@ void CHud :: VidInit( void )
 			// count the number of sprites of the appropriate res
 			m_iSpriteCount = 0;
 			client_sprite_t *p = m_pSpriteList;
-			for ( int j = 0; j < m_iSpriteCountAllRes; j++ )
+			int j;
+			for ( j = 0; j < m_iSpriteCountAllRes; j++ )
 			{
 				if ( p->iRes == m_iRes )
 					m_iSpriteCount++;

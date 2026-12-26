@@ -9,11 +9,10 @@
 #define VGUI_COMBOKEY_H
 
 #include<VGUI.h>
+#include<VGUI_KeyCode.h>
 
 namespace vgui
 {
-
-enum KeyCode;
 
 class ComboKey
 {

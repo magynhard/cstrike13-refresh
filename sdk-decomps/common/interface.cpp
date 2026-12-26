@@ -11,6 +11,8 @@
 
 #ifndef _WIN32  // LINUX
 #include <dlfcn.h>
+#include <stdio.h>
+#include <unistd.h>
 #endif
 
 
@@ -142,7 +144,7 @@ CreateInterfaceFn Sys_GetFactory( HINTERFACEMODULE hModule )
 	if(!hModule)
 		return NULL;
 
-	return dlsym( (void *)hModule, CREATEINTERFACE_PROCNAME );
+	return (CreateInterfaceFn)dlsym( (void *)hModule, CREATEINTERFACE_PROCNAME );
 }
 
 #endif

@@ -11,11 +11,10 @@
 #include<VGUI.h>
 #include<VGUI_Label.h>
 #include<VGUI_Dar.h>
+#include<VGUI_MouseCode.h>
 
 namespace vgui
 {
-
-enum MouseCode;
 class ButtonController;
 class ButtonGroup;
 class ActionSignal;

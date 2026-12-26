@@ -12,7 +12,13 @@
 *   without written permission from Valve LLC.
 *
 ****/
+#ifdef _WIN32
+#define HSPRITE WINDOWS_HSPRITE
 #include "extdll.h"
+#undef HSPRITE
+#else
+#include "extdll.h"
+#endif
 #include "util.h"
 #include "cbase.h"
 #include "monsters.h"
@@ -25,6 +31,7 @@
 #include "demo_api.h"
 #include "pm_defs.h"
 #include "event_api.h"
+#include "Progs.h"
 #include "r_efx.h"
 
 #include "cl_entity.h"

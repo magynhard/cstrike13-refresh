@@ -9,12 +9,11 @@
 #define VGUI_INPUTSIGNAL_H
 
 #include<VGUI.h>
+#include<VGUI_MouseCode.h>
+#include<VGUI_KeyCode.h>
 
 namespace vgui
 {
-
-enum MouseCode;
-enum KeyCode;
 class Panel;
 
 //these are lumped into one for simplicity sake right now

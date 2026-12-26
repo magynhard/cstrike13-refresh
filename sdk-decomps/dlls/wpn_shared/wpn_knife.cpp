@@ -158,7 +158,7 @@ void CKnife::PrimaryAttack()
 {
 	if (! Swing( 1 ))
 	{
-		SetThink( SwingAgain );
+		SetThink( &CKnife::SwingAgain );
 		pev->nextthink = UTIL_WeaponTimeBase() + 0.1;
 	}
 }
@@ -358,7 +358,7 @@ int CKnife::Swing( int fFirst )
 
 		// delay the decal a bit
 		m_trHit = tr;
-		SetThink( Smack );
+		SetThink( &CKnife::Smack );
 		pev->nextthink = UTIL_WeaponTimeBase() + 0.2;
 
 		m_pPlayer->m_iWeaponVolume = flVol * KNIFE_WALLHIT_VOLUME;
@@ -474,7 +474,7 @@ int CKnife::Stab( int fFirst )
 
 		// delay the decal a bit
 		m_trHit = tr;
-		SetThink( Smack );
+		SetThink( &CKnife::Smack );
 		pev->nextthink = UTIL_WeaponTimeBase() + 0.2;
 
 		m_pPlayer->m_iWeaponVolume = flVol * KNIFE_WALLHIT_VOLUME;

@@ -11,12 +11,11 @@
 #include<VGUI.h>
 #include<VGUI_Panel.h>
 #include<VGUI_InputSignal.h>
+#include<VGUI_MouseCode.h>
+#include<VGUI_KeyCode.h>
 
 namespace vgui
 {
-
-enum MouseCode;
-enum KeyCode;
 class ActionSignal;
 
 class VGUIAPI TextEntry : public Panel , public InputSignal

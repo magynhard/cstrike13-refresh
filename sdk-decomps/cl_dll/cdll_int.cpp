@@ -21,7 +21,7 @@
 #include "hud.h"
 #include "cl_util.h"
 #include "netadr.h"
-#include "vgui_schememanager.h"
+#include "vgui_SchemeManager.h"
 
 extern "C"
 {
@@ -32,7 +32,7 @@ extern "C"
 #include "hud_servers.h"
 #include "vgui_int.h"
 #include "interface.h"
-#include "ITrackerUser.h"
+#include "itrackeruser.h"
 
 #define DLLEXPORT __declspec( dllexport )
 

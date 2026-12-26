@@ -127,7 +127,7 @@ void CGrenade::Explode( TraceResult *pTrace, int bitsDamageType )
 		EMIT_SOUND(ENT(pev), CHAN_VOICE, "weapons/flashbang-2.wav", 0.55, ATTN_NORM);
 
 	pev->effects |= EF_NODRAW;
-	SetThink( Smoke );
+	SetThink( &CGrenade::Smoke );
 	pev->velocity = g_vecZero;
 	pev->nextthink = gpGlobals->time + 0.3;
 
@@ -253,7 +253,7 @@ void CGrenade::Explode2( TraceResult *pTrace, int bitsDamageType )
 	}
 
 	pev->effects |= EF_NODRAW;
-	SetThink( Smoke2 );
+	SetThink( &CGrenade::Smoke2 );
 	pev->velocity = g_vecZero;
 	pev->nextthink = gpGlobals->time + 0.85;
 
@@ -337,7 +337,7 @@ void CGrenade::Explode3( TraceResult *pTrace, int bitsDamageType )
 	}
 
 	pev->effects |= EF_NODRAW;
-	SetThink( Smoke3_C );
+	SetThink( &CGrenade::Smoke3_C );
 	pev->velocity = g_vecZero;
 	pev->nextthink = gpGlobals->time + 0.55;
 
@@ -393,7 +393,7 @@ void CGrenade::SG_Explode( TraceResult *pTrace, int bitsDamageType )
 	else
 		EMIT_SOUND(ENT(pev), CHAN_VOICE, "weapons/flashbang-2.wav", 0.55, ATTN_NORM);
 
-	SetThink( SG_Smoke );
+	SetThink( &CGrenade::SG_Smoke );
 	pev->nextthink = gpGlobals->time + 0.1;
 
 	if (iContents != CONTENTS_WATER)
@@ -449,7 +449,7 @@ void CGrenade::Smoke3_B( void )
 	}
 
 	pev->nextthink = gpGlobals->time + 0.15;
-	SetThink( Smoke3_A );
+	SetThink( &CGrenade::Smoke3_A );
 }
 
 
@@ -570,7 +570,7 @@ void CGrenade::SG_Smoke( void )
 	}
 
 	pev->nextthink = gpGlobals->time + flSmokeInterval;
-	SetThink( SG_Smoke );
+	SetThink( &CGrenade::SG_Smoke );
 	m_SGSmoke++;
 }
 
@@ -583,7 +583,7 @@ void CGrenade::Killed( entvars_t *pevAttacker, int iGib )
 // Timed grenade, this think is called when time runs out.
 void CGrenade::DetonateUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
-	SetThink( Detonate );
+	SetThink( &CGrenade::Detonate );
 	pev->nextthink = gpGlobals->time;
 }
 
@@ -591,7 +591,7 @@ void CGrenade::PreDetonate( void )
 {
 	CSoundEnt::InsertSound ( bits_SOUND_DANGER, pev->origin, 400, 0.3 );
 
-	SetThink( Detonate );
+	SetThink( &CGrenade::Detonate );
 	pev->nextthink = gpGlobals->time + 1;
 }
 
@@ -643,7 +643,7 @@ void CGrenade::SG_Detonate( void )
 
 	m_bDetonated = true;
 	pev->nextthink = gpGlobals->time + 0.1;
-	SetThink( SG_Smoke );
+	SetThink( &CGrenade::SG_Smoke );
 }
 
 
@@ -842,9 +842,9 @@ void CGrenade :: TumbleThink( void )
 	{
 		// Beta 4.0: more than 40 damage (the HE grenade) explodes as one
 		if ( pev->dmg > 40 )
-			SetThink( Detonate3 );
+			SetThink( &CGrenade::Detonate3 );
 		else
-			SetThink( Detonate );
+			SetThink( &CGrenade::Detonate );
 	}
 	if (pev->waterlevel != 0)
 	{
@@ -873,7 +873,7 @@ void CGrenade :: SG_TumbleThink( void )
 
 	if (pev->dmgtime <= gpGlobals->time)
 	{
-		SetThink( SG_Detonate );
+		SetThink( &CGrenade::SG_Detonate );
 	}
 	if (pev->waterlevel != 0)
 	{
@@ -911,14 +911,14 @@ CGrenade *CGrenade::ShootContact( entvars_t *pevOwner, Vector vecStart, Vector v
 	pGrenade->pev->owner = ENT(pevOwner);
 	
 	// make monsters afaid of it while in the air
-	pGrenade->SetThink( DangerSoundThink );
+	pGrenade->SetThink( &CGrenade::DangerSoundThink );
 	pGrenade->pev->nextthink = gpGlobals->time;
 	
 	// Tumble in air
 	pGrenade->pev->avelocity.x = RANDOM_FLOAT ( -100, -500 );
 	
 	// Explode on contact
-	pGrenade->SetTouch( ExplodeTouch );
+	pGrenade->SetTouch( &CGrenade::ExplodeTouch );
 
 	pGrenade->pev->dmg = gSkillData.plrDmgM203Grenade;
 	pGrenade->m_bJustBlew = TRUE;	// Beta 4.0: no bomb
@@ -940,10 +940,10 @@ CGrenade * CGrenade:: ShootTimed2( entvars_t *pevOwner, Vector vecStart, Vector 
 	pGrenade->pev->angles = pevOwner->angles;
 	pGrenade->pev->owner = ENT(pevOwner);
 	
-	pGrenade->SetTouch( BounceTouch );	// Bounce if touched
+	pGrenade->SetTouch( &CGrenade::BounceTouch );	// Bounce if touched
 	
 	pGrenade->pev->dmgtime = gpGlobals->time + time;
-	pGrenade->SetThink( TumbleThink );
+	pGrenade->SetThink( &CGrenade::TumbleThink );
 	pGrenade->pev->nextthink = gpGlobals->time + 0.1;
 		
 	pGrenade->pev->sequence = RANDOM_LONG( 3, 6 );
@@ -970,14 +970,14 @@ CGrenade * CGrenade:: ShootTimed( entvars_t *pevOwner, Vector vecStart, Vector v
 	pGrenade->pev->angles = pevOwner->angles;	// Beta 3.0: the thrower's angles (was the flight direction)
 	pGrenade->pev->owner = ENT(pevOwner);
 	
-	pGrenade->SetTouch( BounceTouch );	// Bounce if touched
+	pGrenade->SetTouch( &CGrenade::BounceTouch );	// Bounce if touched
 	
 	// Take one second off of the desired detonation time and set the think to PreDetonate. PreDetonate
 	// will insert a DANGER sound into the world sound list and delay detonation for one second so that 
 	// the grenade explodes after the exact amount of time specified in the call to ShootTimed(). 
 
 	pGrenade->pev->dmgtime = gpGlobals->time + time;
-	pGrenade->SetThink( TumbleThink );
+	pGrenade->SetThink( &CGrenade::TumbleThink );
 	pGrenade->pev->nextthink = gpGlobals->time + 0.1;
 	if (time < 0.1)
 	{
@@ -1080,8 +1080,8 @@ CGrenade * CGrenade :: ShootSatchelCharge( entvars_t *pevOwner, Vector vecStart,
 	pGrenade->pev->owner = ENT(pevOwner);
 	
 	// Detonate in "time" seconds
-	pGrenade->SetThink( C4Think );
-	pGrenade->SetTouch( C4Touch );
+	pGrenade->SetThink( &CGrenade::C4Think );
+	pGrenade->SetTouch( &CGrenade::C4Touch );
 	pGrenade->pev->spawnflags = SF_DETONATE;
 
 	pGrenade->pev->nextthink = gpGlobals->time + 0.1;
@@ -1132,10 +1132,10 @@ CGrenade * CGrenade:: ShootSmokeGrenade( entvars_t *pevOwner, Vector vecStart, V
 	pGrenade->m_bLightSmoke = false;
 	pGrenade->m_bDetonated = false;
 	
-	pGrenade->SetTouch( BounceTouch );	// Bounce if touched
+	pGrenade->SetTouch( &CGrenade::BounceTouch );	// Bounce if touched
 	
 	pGrenade->pev->dmgtime = gpGlobals->time + time;
-	pGrenade->SetThink( SG_TumbleThink );
+	pGrenade->SetThink( &CGrenade::SG_TumbleThink );
 	pGrenade->pev->nextthink = gpGlobals->time + 0.1;
 	if (time < 0.1)
 	{
@@ -1245,7 +1245,7 @@ void CGrenade::C4Think( void )
 		}
 
 		if ( pev->waterlevel == 0 )
-			SetThink( Detonate2 );
+			SetThink( &CGrenade::Detonate2 );
 		else
 			UTIL_Remove( this );
 	}

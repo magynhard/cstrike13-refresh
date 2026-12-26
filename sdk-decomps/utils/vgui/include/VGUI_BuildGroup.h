@@ -10,13 +10,12 @@
 
 #include<VGUI.h>
 #include<VGUI_Dar.h>
+#include<VGUI_KeyCode.h>
+#include<VGUI_MouseCode.h>
 
 
 namespace vgui
 {
-
-enum KeyCode;
-enum MouseCode;
 class Panel;
 class Cursor;
 class ChangeSignal;

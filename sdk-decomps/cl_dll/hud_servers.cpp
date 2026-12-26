@@ -12,7 +12,13 @@
 #include "hud_servers.h"
 #include "net_api.h"
 #include <string.h>
+#ifdef _WIN32
+#define HSPRITE WINDOWS_HSPRITE
 #include <winsock.h>
+#undef HSPRITE
+#else
+#include <arpa/inet.h>
+#endif
 
 static int	context_id;
 

@@ -19,6 +19,7 @@ namespace vgui
 
 class Panel;
 class TextImage;
+class Image;
 
 class VGUIAPI Label : public Panel
 {

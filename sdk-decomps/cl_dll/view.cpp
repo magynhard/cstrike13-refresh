@@ -27,11 +27,11 @@
 // Spectator Mode
 extern "C" 
 {
-	float	vecNewViewAngles[3];
-	int		iHasNewViewAngles;
-	float	vecNewViewOrigin[3];
-	int		iHasNewViewOrigin;
-	int		iIsSpectator;
+	extern float	vecNewViewAngles[3];
+	extern int		iHasNewViewAngles;
+	extern float	vecNewViewOrigin[3];
+	extern int		iHasNewViewOrigin;
+	extern int		iIsSpectator;
 }
 
 #ifndef M_PI

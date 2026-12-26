@@ -39,7 +39,7 @@
 #define NOSERVICE
 #define NOMCX
 #define NOIME
-#include "WINDOWS.H"
+#include "windows.h"
 
 // sic: a stand-in, names ours.  The compiler's intermediate code refers to every declared name by
 // its index, and an index from 0x8000 on takes two bytes more.  In Counter-Strike 1.0 the files that
@@ -68,9 +68,9 @@ enum r10_unknown_e
 };
  
 // Misc C-runtime library headers
-#include "STDIO.H"
-#include "STDLIB.H"
-#include "MATH.H"
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
  
 #else
 #include <stdarg.h>
@@ -86,17 +86,19 @@ enum r10_unknown_e
 #define FALSE 0
 #define TRUE  1
  
+#ifndef itoa
+#define itoa(a,b,c) sprintf(b, "%d", a)
+#endif
+ 
+typedef unsigned char BYTE;
+#endif
+
 #ifndef max
 #define max(a,b)    (((a) > (b)) ? (a) : (b))
 #endif
  
 #ifndef min
 #define min(a,b)    (((a) < (b)) ? (a) : (b))
-#endif
- 
-#define itoa(a,b,c) sprintf(b, "%d", a)
- 
-typedef unsigned char BYTE;
 #endif
 
 // Header file containing definition of globalvars_t and entvars_t

@@ -1783,7 +1783,7 @@ void CBasePlayer::Killed( entvars_t *pevAttacker, int iGib )
 	m_bLeadsHostage = false;	// Beta 6.0
 	BuyZoneIcon_Clear( this );
 
-	SetThink(PlayerDeathThink);
+	SetThink( &CBasePlayer::PlayerDeathThink );
 	pev->nextthink = gpGlobals->time + 0.1;
 	pev->solid = SOLID_NOT;	// Counter-Strike 1.1
 
@@ -3042,7 +3042,7 @@ void CBasePlayer::Disappear( void )
 	m_bLeadsHostage = false;
 	BuyZoneIcon_Clear( this );
 
-	SetThink( PlayerDeathThink );
+	SetThink( &CBasePlayer::PlayerDeathThink );
 	pev->nextthink = gpGlobals->time + 0.1;
 
 	pev->angles.x = 0;
@@ -6016,7 +6016,7 @@ void CBloodSplat::Spawn ( entvars_t *pevOwner )
 	pev->angles = pevOwner->v_angle;
 	pev->owner = ENT(pevOwner);
 
-	SetThink ( Spray );
+	SetThink( &CBloodSplat::Spray );
 	pev->nextthink = gpGlobals->time + 0.1;
 }
 
@@ -6031,7 +6031,7 @@ void CBloodSplat::Spray ( void )
 
 		UTIL_BloodDecalTrace( &tr, BLOOD_COLOR_RED );
 	}
-	SetThink ( SUB_Remove );
+	SetThink( &CBaseEntity::SUB_Remove );
 	pev->nextthink = gpGlobals->time + 0.1;
 }
 
@@ -6377,7 +6377,7 @@ void CBasePlayer::CheatImpulseCommands( int iImpulse )
 		if ( pEntity )
 		{
 			if ( pEntity->pev->takedamage )
-				pEntity->SetThink(SUB_Remove);
+				pEntity->SetThink( &CBaseEntity::SUB_Remove );
 		}
 		break;
 	}
@@ -7879,7 +7879,7 @@ void CBasePlayer::DropPlayerItem( const char *pszItemName )
 			CWeaponBox *pWeaponBox = (CWeaponBox *)CBaseEntity::Create( "weaponbox", pev->origin + gpGlobals->v_forward * 10, pev->angles, edict() );
 			pWeaponBox->pev->angles.x = 0;
 			pWeaponBox->pev->angles.z = 0;
-			pWeaponBox->SetThink( CWeaponBox::Kill );
+			pWeaponBox->SetThink( &CWeaponBox::Kill );
 			pWeaponBox->pev->nextthink = gpGlobals->time + 300;	// Beta 3.0 (2.0: 30)
 			pWeaponBox->PackWeapon( pWeapon );
 			pWeaponBox->pev->velocity = gpGlobals->v_forward * 400;
@@ -8288,7 +8288,7 @@ void CRevertSaved :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYP
 {
 	UTIL_ScreenFadeAll( pev->rendercolor, Duration(), HoldTime(), pev->renderamt, FFADE_OUT );
 	pev->nextthink = gpGlobals->time + MessageTime();
-	SetThink( MessageThink );
+	SetThink( &CRevertSaved::MessageThink );
 }
 
 
@@ -8299,7 +8299,7 @@ void CRevertSaved :: MessageThink( void )
 	if ( nextThink > 0 ) 
 	{
 		pev->nextthink = gpGlobals->time + nextThink;
-		SetThink( LoadThink );
+		SetThink( &CRevertSaved::LoadThink );
 	}
 	else
 		LoadThink();

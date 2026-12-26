@@ -1,0 +1,17 @@
+# Build directories
+build/
+build-win32/
+cmake-build-*/
+
+# External downloads, engine binaries, and staged runtime directories
+external/downloads/
+external/engine/
+runtime/
+artifacts/
+
+# IDE / editor / temporary files
+*.user
+*.swp
+*.swo
+*~
+.DS_Store
